@@ -18,6 +18,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -187,6 +188,63 @@ public class NaukriAutomation {
             )).click();
         }
         logger.info("Submitted OTP from Gmail");
+    }
+
+    /**
+     * Opens Edit basic details and sets Expected last working day.
+     * Notice period must stay on Serving Notice Period for that field to be shown.
+     */
+    public void updateLastWorkingDay(LocalDate lastWorkingDay) {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
+        try {
+            if (driver.getCurrentUrl() == null || !driver.getCurrentUrl().contains("/mnjuser/profile")) {
+                if (!openProfilePage(wait)) {
+                    throw new IllegalStateException("Could not open Naukri profile page");
+                }
+            }
+
+            WebElement edit = wait.until(ExpectedConditions.elementToBeClickable(
+                    By.cssSelector("em[aria-label='Edit basic details']")
+            ));
+            ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", edit);
+            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", edit);
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("saveBasicDetailsBtn")));
+
+            WebElement servingNotice = wait.until(ExpectedConditions.elementToBeClickable(
+                    By.cssSelector(".notice-period-container .chip-item[data-id='6']")
+            ));
+            String chipClass = servingNotice.getAttribute("class");
+            if (chipClass == null || !chipClass.contains("active")) {
+                servingNotice.click();
+            }
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("lwdYearFor")));
+
+            selectDropdown(wait, "lwdYear", String.valueOf(lastWorkingDay.getYear()));
+            selectDropdown(wait, "lwdMonth", String.valueOf(lastWorkingDay.getMonthValue()));
+            selectDropdown(wait, "lwdDay", String.valueOf(lastWorkingDay.getDayOfMonth()));
+
+            WebElement save = wait.until(ExpectedConditions.elementToBeClickable(By.id("saveBasicDetailsBtn")));
+            ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView({block:'center'});", save);
+            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", save);
+            wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("saveBasicDetailsBtn")));
+            logger.info("Updated last working day to " + lastWorkingDay);
+        } catch (Exception e) {
+            logger.severe("Last working day update failed: " + e.getMessage());
+            saveDebugArtifacts("lwd-failure");
+            if (e instanceof RuntimeException) {
+                throw (RuntimeException) e;
+            }
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void selectDropdown(WebDriverWait wait, String fieldId, String value) {
+        WebElement input = wait.until(ExpectedConditions.elementToBeClickable(By.id(fieldId + "For")));
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", input);
+        By option = By.cssSelector("#" + fieldId + " a[data-id='" + fieldId + "_" + value + "']");
+        WebElement choice = wait.until(ExpectedConditions.presenceOfElementLocated(option));
+        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", choice);
+        wait.until(d -> value.equals(d.findElement(By.id("hid_" + fieldId)).getAttribute("value")));
     }
 
     public void uploadResume(String resumePath) throws InterruptedException {
