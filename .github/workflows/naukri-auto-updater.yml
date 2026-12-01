@@ -7,6 +7,8 @@ on:
     # Two staggered triggers per UTC hour improve odds of at least one run
     # during Mon–Fri ~9:00–19:00 IST (UTC+5:30).
     # Avoid :00/:30 which are the most congested.
+    # Workflow file touched on 2026-12-01 so GitHub re-registers this schedule
+    # after it was disabled for inactivity. Enabling the workflow alone does not.
     - cron: '12 3-13 * * 1-5'
     - cron: '42 3-13 * * 1-5'
 
