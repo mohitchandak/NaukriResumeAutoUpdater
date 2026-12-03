@@ -3,11 +3,11 @@ name: Naukri Auto Updater
 on:
   workflow_dispatch:
   schedule:
-    # GitHub cron is UTC and often drops or delays a busy hourly schedule.
-    # Four weekday ticks are more likely to be delivered than 22 per day.
-    # There is no time-of-day skip: a late delivery still uploads the resume.
-    # 03:15, 06:15, 09:15, 12:15 UTC ≈ 08:45, 11:45, 14:45, 17:45 IST.
-    - cron: '15 3,6,9,12 * * 1-5'
+    # GitHub cron is UTC. There is no time-of-day skip: a late delivery still uploads.
+    # :15 UTC hours 3,4,6,8,9,12 ≈ 8:45, 9:45, 11:45 AM and 1:45, 2:45, 5:45 PM IST.
+    # 05:00 UTC ≈ 10:30 AM IST.
+    - cron: '15 3,4,6,8,9,12 * * 1-5'
+    - cron: '0 5 * * 1-5'
 
 concurrency:
   group: naukri-auto-updater
