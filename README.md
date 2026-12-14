@@ -32,15 +32,15 @@ Java + Selenium tool that downloads your resume PDF and uploads it to Naukri. De
    java -jar target/nakuri-1.0-SNAPSHOT.jar
    ```
 
-## GitHub Actions (weekdays)
+## GitHub Actions (daily)
 
-The workflow uploads the resume and updates the last working day on weekdays. You can also trigger it manually with **Run workflow**.
+The workflow uploads the resume and updates the last working day on every day, Monday through Sunday. You can also trigger it manually with **Run workflow**.
 
-GitHub’s built-in `schedule` often delays or drops a busy hourly cron. A delayed run used to look successful while skipping the upload, because it started outside 9 AM–7 PM IST. The schedule is seven weekday runs, and every run performs the update:
+GitHub’s built-in `schedule` often delays or drops a busy hourly cron. A delayed run used to look successful while skipping the upload, because it started outside 9 AM–7 PM IST. The schedule is seven daily runs, and every run performs the update:
 
 ```text
-15 3,4,6,8,9,12 * * 1-5
-0 5 * * 1-5
+15 3,4,6,8,9,12 * * *
+0 5 * * *
 ```
 
 That is 8:45 AM, 9:45 AM, 10:30 AM, 11:45 AM, 1:45 PM, 2:45 PM, and 5:45 PM IST. If GitHub starts one of those late, it still uploads.

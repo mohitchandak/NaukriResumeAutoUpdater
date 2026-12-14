@@ -6,8 +6,8 @@ on:
     # GitHub cron is UTC. There is no time-of-day skip: a late delivery still uploads.
     # :15 UTC hours 3,4,6,8,9,12 ≈ 8:45, 9:45, 11:45 AM and 1:45, 2:45, 5:45 PM IST.
     # 05:00 UTC ≈ 10:30 AM IST.
-    - cron: '15 3,4,6,8,9,12 * * 1-5'
-    - cron: '0 5 * * 1-5'
+    - cron: '15 3,4,6,8,9,12 * * *'
+    - cron: '0 5 * * *'
 
 concurrency:
   group: naukri-auto-updater
