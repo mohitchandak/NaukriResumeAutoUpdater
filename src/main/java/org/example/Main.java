@@ -51,7 +51,7 @@ public class Main {
 
                 if (!exportCookiesOnly) {
                     naukri.uploadResume(resumePath);
-                    LocalDate lastWorkingDay = LocalDate.now(IST).plusDays(30);
+                    LocalDate lastWorkingDay = LocalDate.now(IST).plusDays(15);
                     System.out.println("Setting last working day to " + lastWorkingDay);
                     naukri.updateLastWorkingDay(lastWorkingDay);
                 } else {
